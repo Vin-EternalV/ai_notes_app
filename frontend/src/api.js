@@ -91,9 +91,9 @@ export const api = {
       body: JSON.stringify({ apply }),
     }),
 
-  askNotes: (question) =>
+  askNotes: (question, noteId = null) =>
     request("/api/notes/ask", {
       method: "POST",
-      body: JSON.stringify({ question }),
+      body: JSON.stringify({ question, ...(noteId ? { note_id: noteId } : {}) }),
     }),
 };

@@ -70,6 +70,7 @@ class TextTransformResponse(BaseModel):
 
 class AskNotesRequest(BaseModel):
     question: str = Field(..., min_length=1, max_length=1000)
+    note_id: Optional[int] = Field(default=None, gt=0)
 
 
 class NoteReference(BaseModel):

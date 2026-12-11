@@ -53,6 +53,7 @@ export default function App() {
   // Modals
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [askOpen, setAskOpen] = useState(false);
+  const [askScope, setAskScope] = useState("current");
   const [askQuestion, setAskQuestion] = useState("");
   const [askResult, setAskResult] = useState(null);
   const [askingAi, setAskingAi] = useState(false);
@@ -299,7 +300,8 @@ export default function App() {
     setAskResult(null);
     setErrorBanner("");
     try {
-      const res = await api.askNotes(askQuestion.trim());
+      const noteId = askScope === "current" ? selectedNote?.id : null;
+      const res = await api.askNotes(askQuestion.trim(), noteId);
       setAskResult(res);
     } catch (err) {
       setErrorBanner(err.message || "AI is currently unavailable.");
@@ -360,6 +362,7 @@ export default function App() {
             type="button"
             className="btn btn-ai"
             onClick={() => {
+              setAskScope(selectedNote ? "current" : "all");
               setAskOpen(true);
               setErrorBanner("");
             }}
@@ -708,10 +711,28 @@ export default function App() {
             </div>
             <form onSubmit={handleAskNotes}>
               <div className="form-group">
+                <label className="form-label" htmlFor="ask-scope">Search in</label>
+                <select
+                  id="ask-scope"
+                  className="form-input"
+                  value={askScope}
+                  onChange={(e) => setAskScope(e.target.value)}
+                >
+                  <option value="current" disabled={!selectedNote}>
+                    {selectedNote ? `Current note: ${selectedNote.title}` : "Current note (none selected)"}
+                  </option>
+                  <option value="all">All saved notes</option>
+                </select>
+              </div>
+              <div className="form-group">
                 <input
                   className="form-input"
                   type="text"
-                  placeholder="Ask a question across your saved notes..."
+                  placeholder={
+                    askScope === "current" && selectedNote
+                      ? `Ask about ${selectedNote.title}...`
+                      : "Ask a question across your saved notes..."
+                  }
                   value={askQuestion}
                   onChange={(e) => setAskQuestion(e.target.value)}
                   required

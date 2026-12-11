@@ -270,13 +270,20 @@ async def ask_notes_endpoint(
     payload: schemas.AskNotesRequest,
     db: Session = Depends(get_db),
 ):
-    """Bonus AI feature: ask a question answered from all saved notes."""
-    notes = (
-        db.query(models.Note)
-        .order_by(models.Note.updated_at.desc(), models.Note.id.desc())
-        .limit(15)
-        .all()
-    )
+    """Answer from the selected note, or from recent saved notes."""
+    if payload.note_id is not None:
+        notes = [
+            db.query(models.Note).filter(models.Note.id == payload.note_id).first()
+        ]
+        if notes[0] is None:
+            _get_note_or_404(payload.note_id, db)
+    else:
+        notes = (
+            db.query(models.Note)
+            .order_by(models.Note.updated_at.desc(), models.Note.id.desc())
+            .limit(15)
+            .all()
+        )
     note_dicts = [{"id": n.id, "title": n.title, "content": n.content} for n in notes]
     try:
         answer = await ai.answer_question_from_notes(payload.question, note_dicts)
