@@ -40,6 +40,7 @@ services:
         exec ollama serve
 
   backend:
+    image: neven23/simple-noteapp-backend:v1
     build: ./backend
     restart: unless-stopped
     env_file: .env
@@ -52,6 +53,7 @@ services:
         condition: service_started
 
   frontend:
+    image: neven23/simple-noteapp-frontend:v1
     build:
       context: ./frontend
       args:
