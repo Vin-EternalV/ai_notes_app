@@ -47,6 +47,9 @@ All 4 services run on the Docker Compose network and communicate by **service na
 - **Improve Writing** (`POST /api/notes/{id}/improve`): Fixes grammar and improves clarity with preview before applying.
 - **Expand Note** (`POST /api/notes/{id}/expand`): Turns short bullet points into full sentences with preview before applying.
 - **Ask Your Notes** (`POST /api/notes/ask`): Answers questions using your saved notes as context.
+- **Generate Quiz** (`POST /api/notes/{id}/quiz`): Generates a 5- or 10-question multiple-choice quiz from only the selected note. Answers are checked in the browser; the quiz is not saved to the note.
+
+Quiz generation uses the same Docker path as the other local AI features: the frontend calls the FastAPI backend, which calls Ollama at `http://ollama:11434` on the Compose network using `OLLAMA_MODEL`.
 
 ### Resilience
 - If Ollama is stopped or the model is still downloading, `GET /api/health` reports the status and AI endpoints return a friendly message (`503 Service Unavailable`) while all CRUD features continue working normally.

@@ -6,6 +6,7 @@ import {
   FileText,
   Loader2,
   MessageSquare,
+  ListChecks,
   Plus,
   RefreshCw,
   Search,
@@ -57,6 +58,13 @@ export default function App() {
   const [askQuestion, setAskQuestion] = useState("");
   const [askResult, setAskResult] = useState(null);
   const [askingAi, setAskingAi] = useState(false);
+  const [quizOpen, setQuizOpen] = useState(false);
+  const [quizCount, setQuizCount] = useState(5);
+  const [quiz, setQuiz] = useState(null);
+  const [quizAnswers, setQuizAnswers] = useState({});
+  const [quizSubmitted, setQuizSubmitted] = useState(false);
+  const [generatingQuiz, setGeneratingQuiz] = useState(false);
+  const [quizError, setQuizError] = useState("");
 
   const loadHealth = useCallback(async () => {
     setCheckingHealth(true);
@@ -310,6 +318,24 @@ export default function App() {
     }
   };
 
+  const handleGenerateQuiz = async (e) => {
+    e.preventDefault();
+    if (!selectedNote) return;
+    setGeneratingQuiz(true);
+    setQuizError("");
+    setQuiz(null);
+    setQuizAnswers({});
+    setQuizSubmitted(false);
+    try {
+      const result = await api.generateQuiz(selectedNote.id, quizCount);
+      setQuiz(result);
+    } catch (err) {
+      setQuizError(err.message || "Could not generate a quiz from this note.");
+    } finally {
+      setGeneratingQuiz(false);
+    }
+  };
+
   const dbStatusClass = health?.database?.reachable ? "ok" : "err";
   const aiStatusClass =
     health?.ai?.reachable && health?.ai?.model_available
@@ -369,6 +395,23 @@ export default function App() {
           >
             <MessageSquare size={16} />
             Ask Your Notes
+          </button>
+
+          <button
+            type="button"
+            className="btn btn-ai"
+            disabled={!selectedNote}
+            onClick={() => {
+              setQuiz(null);
+              setQuizAnswers({});
+              setQuizSubmitted(false);
+              setQuizError("");
+              setQuizOpen(true);
+            }}
+            title={selectedNote ? `Generate a quiz from ${selectedNote.title}` : "Select a note first"}
+          >
+            <ListChecks size={16} />
+            Generate Quiz
           </button>
 
           <button type="button" className="btn btn-primary" onClick={openCreateForm}>
@@ -771,6 +814,102 @@ export default function App() {
                   </div>
                 )}
               </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {quizOpen && (
+        <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="quiz-title">
+          <div className="modal quiz-modal">
+            <div className="modal-header">
+              <div>
+                <h3 id="quiz-title">Quiz from this note</h3>
+                <div className="note-dates">{selectedNote?.title || "Current note"} · Local AI</div>
+              </div>
+              <button type="button" className="btn btn-sm" onClick={() => setQuizOpen(false)} aria-label="Close quiz">
+                <X size={15} />
+              </button>
+            </div>
+
+            {!quiz && (
+              <form onSubmit={handleGenerateQuiz}>
+                <div className="form-group">
+                  <label className="form-label" htmlFor="quiz-count">Number of questions</label>
+                  <select
+                    id="quiz-count"
+                    className="form-input"
+                    value={quizCount}
+                    onChange={(e) => setQuizCount(Number(e.target.value))}
+                  >
+                    <option value={5}>5 questions</option>
+                    <option value={10}>10 questions</option>
+                  </select>
+                </div>
+                {quizError && <div className="alert alert-error" role="alert">{quizError}</div>}
+                <div className="form-actions">
+                  <button type="submit" className="btn btn-ai" disabled={generatingQuiz || !selectedNote}>
+                    {generatingQuiz ? <Loader2 size={15} className="spin" /> : <ListChecks size={15} />}
+                    {generatingQuiz ? "Generating quiz..." : "Generate questions"}
+                  </button>
+                </div>
+              </form>
+            )}
+
+            {quiz && (
+              <>
+                <div className="quiz-questions">
+                  {quiz.questions.map((item, questionIndex) => (
+                    <fieldset className="quiz-question" key={`${questionIndex}-${item.question}`}>
+                      <legend>{questionIndex + 1}. {item.question}</legend>
+                      {item.choices.map((choice, choiceIndex) => {
+                        const isCorrect = quizSubmitted && choiceIndex === item.answer_index;
+                        const isWrongAnswer = quizSubmitted && quizAnswers[questionIndex] === choiceIndex && !isCorrect;
+                        return (
+                          <label
+                            className={`quiz-choice${isCorrect ? " correct" : ""}${isWrongAnswer ? " incorrect" : ""}`}
+                            key={`${choiceIndex}-${choice}`}
+                          >
+                            <input
+                              type="radio"
+                              name={`quiz-question-${questionIndex}`}
+                              value={choiceIndex}
+                              checked={quizAnswers[questionIndex] === choiceIndex}
+                              disabled={quizSubmitted}
+                              onChange={() => setQuizAnswers((previous) => ({ ...previous, [questionIndex]: choiceIndex }))}
+                            />
+                            <span>{choice}</span>
+                          </label>
+                        );
+                      })}
+                      {quizSubmitted && <p className="quiz-explanation">{item.explanation}</p>}
+                    </fieldset>
+                  ))}
+                </div>
+                {quizSubmitted ? (
+                  <div className="quiz-result" role="status">
+                    Score: {quiz.questions.reduce((score, item, index) => score + (quizAnswers[index] === item.answer_index ? 1 : 0), 0)} / {quiz.questions.length}
+                  </div>
+                ) : (
+                  <div className="form-actions">
+                    <button
+                      type="button"
+                      className="btn btn-primary"
+                      disabled={Object.keys(quizAnswers).length !== quiz.questions.length}
+                      onClick={() => setQuizSubmitted(true)}
+                    >
+                      Check answers
+                    </button>
+                  </div>
+                )}
+                {quizSubmitted && (
+                  <div className="form-actions" style={{ marginTop: 12 }}>
+                    <button type="button" className="btn btn-ai" onClick={() => { setQuiz(null); setQuizAnswers({}); setQuizSubmitted(false); }}>
+                      Generate another quiz
+                    </button>
+                  </div>
+                )}
+              </>
             )}
           </div>
         </div>

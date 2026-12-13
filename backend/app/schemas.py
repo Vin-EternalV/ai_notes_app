@@ -81,3 +81,27 @@ class NoteReference(BaseModel):
 class AskNotesResponse(BaseModel):
     answer: str
     sources: list[NoteReference]
+
+
+class QuizRequest(BaseModel):
+    question_count: int = Field(..., description="Number of quiz questions", examples=[5, 10])
+
+    @field_validator("question_count")
+    @classmethod
+    def validate_question_count(cls, value: int) -> int:
+        if value not in (5, 10):
+            raise ValueError("Question count must be 5 or 10")
+        return value
+
+
+class QuizQuestion(BaseModel):
+    question: str
+    choices: list[str] = Field(..., min_length=4, max_length=4)
+    answer_index: int = Field(..., ge=0, le=3)
+    explanation: str
+
+
+class QuizResponse(BaseModel):
+    note_id: int
+    note_title: str
+    questions: list[QuizQuestion]

@@ -297,3 +297,26 @@ async def ask_notes_endpoint(
         answer=answer,
         sources=[schemas.NoteReference(id=n.id, title=n.title) for n in notes],
     )
+
+
+@app.post("/api/notes/{note_id}/quiz", response_model=schemas.QuizResponse)
+async def generate_quiz_endpoint(
+    note_id: int,
+    payload: schemas.QuizRequest,
+    db: Session = Depends(get_db),
+):
+    """Generate a quiz from this note only; quizzes are not saved to the note."""
+    note = _get_note_or_404(note_id, db)
+    try:
+        questions = await ai.generate_quiz(note.title, note.content, payload.question_count)
+    except ai.AIServiceError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=str(exc),
+        ) from exc
+
+    return schemas.QuizResponse(
+        note_id=note.id,
+        note_title=note.title,
+        questions=questions,
+    )

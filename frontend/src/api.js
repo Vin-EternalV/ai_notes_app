@@ -96,4 +96,10 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ question, ...(noteId ? { note_id: noteId } : {}) }),
     }),
+
+  generateQuiz: (noteId, questionCount) =>
+    request(`/api/notes/${noteId}/quiz`, {
+      method: "POST",
+      body: JSON.stringify({ question_count: questionCount }),
+    }),
 };
