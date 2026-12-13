@@ -1,6 +1,6 @@
 # Dockerized AI Notes App
 
-A simple full-stack Notes application with local AI features powered by **React (Vite)**, **FastAPI (Python)**, **PostgreSQL**, and **Ollama (Qwen 2.5)**, fully containerized with Docker Compose.
+A simple full-stack Notes application with local AI features powered by **React (Vite)**, **FastAPI (Python)**, **PostgreSQL**, and **Ollama (Qwen 3.5)**, fully containerized with Docker Compose.
 
 ## Architecture
 
@@ -9,7 +9,7 @@ All 4 services run on the Docker Compose network and communicate by **service na
 - `frontend` (React + Vite served on `:3000`) -> calls `backend` via `http://localhost:8000` from the browser
 - `backend` (FastAPI on `:8000`) -> connects to `db:5432` and `http://ollama:11434`
 - `db` (PostgreSQL 16 on `:5432`) -> persisted in named volume `pgdata`
-- `ollama` (Ollama runtime on `:11434`) -> runs `qwen2.5:1.5b` locally, persisted in named volume `ollama_data`
+- `ollama` (Ollama runtime on `:11434`) -> runs `qwen3.5:9b` locally, persisted in named volume `ollama_data`
 
 ## Quick Start (One Command)
 
@@ -21,12 +21,12 @@ All 4 services run on the Docker Compose network and communicate by **service na
    ```bash
    docker compose up --build
    ```
-   On first startup, the `ollama` container automatically pulls `qwen2.5:1.5b` into the `ollama_data` volume (if not already present) so subsequent restarts do not re-download the model.
+   On first startup, the `ollama` container automatically pulls `qwen3.5:9b` into the `ollama_data` volume (if not already present) so subsequent restarts do not re-download the model. Set `OLLAMA_MODEL` in `.env` to choose another Ollama model; Compose passes the same selection to both Ollama and the backend.
 
    You can also manually pull or test the model at any time:
    ```bash
-   docker compose exec ollama ollama pull qwen2.5:1.5b
-   docker compose exec ollama ollama run qwen2.5:1.5b "Summarize: Docker runs apps in containers."
+   docker compose exec ollama ollama pull qwen3.5:9b
+   docker compose exec ollama ollama run qwen3.5:9b "Summarize: Docker runs apps in containers."
    ```
 
 3. Open the app:

@@ -17,8 +17,15 @@ services:
   ollama:
     image: ollama/ollama
     restart: unless-stopped
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
     environment:
-      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:1.5b}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen3.5:9b}
     volumes:
       - ollama_data:/root/.ollama
     ports:
@@ -43,6 +50,8 @@ services:
     image: neven23/simple-noteapp-backend:v1
     restart: unless-stopped
     env_file: .env
+    environment:
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen3.5:9b}
     ports:
       - "8000:8000"
     depends_on:

@@ -75,10 +75,10 @@ def test_health_endpoint_reports_db_and_ai_status():
         new=AsyncMock(
             return_value={
                 "reachable": True,
-                "model": "qwen2.5:1.5b",
+                "model": "qwen3.5:9b",
                 "model_available": True,
                 "status": "ok",
-                "detail": "Model 'qwen2.5:1.5b' is ready",
+                "detail": "Model 'qwen3.5:9b' is ready",
             }
         ),
     ):
