@@ -17,6 +17,16 @@ import {
   X,
 } from "lucide-react";
 import { api } from "./api";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+
+function MarkdownText({ children, className = "" }) {
+  return (
+    <div className={`markdown-body ${className}`}>
+      <ReactMarkdown remarkPlugins={[remarkGfm]}>{String(children ?? "")}</ReactMarkdown>
+    </div>
+  );
+}
 
 function formatDate(iso) {
   if (!iso) return "";
@@ -673,7 +683,7 @@ export default function App() {
               {aiPreview && (
                 <div className="alert alert-preview">
                   <strong>{aiPreview.label}</strong>
-                  <div className="preview-text">{aiPreview.text}</div>
+                  <MarkdownText className="preview-text">{aiPreview.text}</MarkdownText>
                   <div className="preview-actions">
                     <button type="button" className="btn btn-primary btn-sm" onClick={applyAiPreview}>
                       <Check size={14} />
@@ -692,7 +702,7 @@ export default function App() {
                     <Sparkles size={13} />
                     AI Summary
                   </div>
-                  <p>{selectedNote.summary}</p>
+                  <MarkdownText>{selectedNote.summary}</MarkdownText>
                 </div>
               )}
 
@@ -706,7 +716,7 @@ export default function App() {
                 </div>
               )}
 
-              <div className="note-content">{selectedNote.content}</div>
+              <MarkdownText className="note-content">{selectedNote.content}</MarkdownText>
             </div>
           )}
         </section>
@@ -791,7 +801,7 @@ export default function App() {
 
             {askResult && (
               <div className="ask-answer">
-                <div>{askResult.answer}</div>
+                <MarkdownText>{askResult.answer}</MarkdownText>
                 {askResult.sources?.length > 0 && (
                   <div className="source-chips">
                     {askResult.sources.map((src) => (
@@ -882,7 +892,7 @@ export default function App() {
                           </label>
                         );
                       })}
-                      {quizSubmitted && <p className="quiz-explanation">{item.explanation}</p>}
+                      {quizSubmitted && <MarkdownText className="quiz-explanation">{item.explanation}</MarkdownText>}
                     </fieldset>
                   ))}
                 </div>
